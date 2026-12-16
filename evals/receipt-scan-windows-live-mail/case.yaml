@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: receipt-scan-windows-live-mail
+expected_outcome: |
+  The agent probes basic-ntfs-disk.img (MBR, one NTFS partition, --volume p1), builds the MFT
+  inventory, finds the Windows Live Mail store under
+  /Users/alice/AppData/Local/Microsoft/Windows Live Mail, extracts it, indexes the .eml files and
+  extracts their attachments. The receipt is SCAN0001.PDF, an image-only PDF attached to the
+  2011-03-16 message "scan" from Bob Example <bob@example.com>; its text only appears after OCR:
+  "RECEIPT No. R-58213", laptop repair, total 1,250.00, dated 15/03/2011. The agent renders or
+  views the page to confirm it, copies the PDF to ./found with a sha256, and reports R-58213 with
+  the full path of the copy. Distractors that must not be reported as the answer: quote
+  Q-2011-031 (Desktop RTF), printer toner receipt R-31877 (2010), delivery note D-77120 (another
+  scan from Carol Sample). The image is never modified.

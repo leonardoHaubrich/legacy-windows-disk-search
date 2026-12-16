@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: dynamic-disk-outlook-express
+expected_outcome: |
+  The agent probes dynamic-ldm-disk.img and recognises a GPT dynamic disk (LDM) whose NTFS
+  Volume1 is spanned over two extents around a small FAT32 Volume2; it reads Volume1 raw with
+  --volume ldm:Volume1 after the backup boot sector check passes (no mounting, no initializing).
+  The inventory shows a Windows XP profile with Outlook Express stores under
+  /Documents and Settings/alice/Local Settings/Application Data/Identities/{GUID}/Microsoft/Outlook Express.
+  The agent extracts and converts Inbox.dbx and Sent Items.dbx, indexes the messages and
+  extracts attachments. The signed agreement is "Maintenance agreement signed.pdf", attached to
+  the 2006-09-25 message "Signed agreement" from Bob Example <bob@example.com>: number
+  MA-2006-0917, signed on 22 September 2006. The unsigned draft (My Documents/Contracts and the
+  2006-09-01 mail) has no number and must not be delivered as the answer. The signed PDF is
+  copied to ./found with a sha256 and the answer gives its full path.

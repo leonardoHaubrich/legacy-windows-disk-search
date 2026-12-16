@@ -1,0 +1,20 @@
+[project]
+name = "legacy-windows-disk-search"
+version = "0.1.0"
+description = "Agent Skill: find documents on old Windows disks, read-only, on macOS, Linux and Windows"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov>=4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["skills/legacy-windows-disk-search/scripts"]
+omit = ["*/macos/*"]
+
+[tool.ruff]
+line-length = 110

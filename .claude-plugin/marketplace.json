@@ -1,0 +1,24 @@
+{
+  "name": "legacy-windows-disk-search",
+  "description": "Read-only toolkit and Agent Skill to find documents and e-mails on old Windows disks, read-only. Tested on macOS; Linux and Windows hosts not yet tested.",
+  "owner": {
+    "name": "leonardoHaubrich",
+    "url": "https://github.com/leonardoHaubrich"
+  },
+  "plugins": [
+    {
+      "name": "legacy-windows-disk-search",
+      "source": "./",
+      "description": "Find a document or e-mail on an old Windows hard disk, read-only: NTFS/MFT inventory, dynamic disks, document text, Outlook/Live Mail/Outlook Express mail, OCR of scans.",
+      "category": "productivity",
+      "tags": [
+        "forensics",
+        "ntfs",
+        "windows",
+        "outlook",
+        "email",
+        "ocr"
+      ]
+    }
+  ]
+}

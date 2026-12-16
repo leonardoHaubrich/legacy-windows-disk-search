@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Superseded PR runs are cancelled; every push to main keeps its own run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: pytest (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # actions/python-versions has no 3.9 build for Ubuntu 26.04 (today's ubuntu-latest),
+          # so the 3.9 floor runs on the newest image that still has one.
+          - os: ubuntu-24.04
+            python: "3.9"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: macos-latest
+            python: "3.12"
+          # Windows host: raw \\.\PhysicalDriveN paths, O_BINARY, IsUserAnAdmin. No optional tools
+          # are installed here, so tests that need mkntfs, poppler, tesseract or a POSIX shell skip.
+          - os: windows-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install optional tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ntfs-3g poppler-utils tesseract-ocr tesseract-ocr-por pst-utils
+
+      - name: Install optional tools (macOS)
+        if: runner.os == 'macOS'
+        # ntfs-3g needs macFUSE (a kernel extension) and is not installed here: those tests skip.
+        run: brew install poppler tesseract
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest pytest-cov
+
+      - name: Environment report
+        run: python -I skills/legacy-windows-disk-search/scripts/doctor.py --for ocr --for mail --for mount
+
+      - name: Run tests with coverage
+        # docs/DESIGN.md asks for more than 80% coverage; below that the job fails.
+        run: >-
+          python -m pytest -ra
+          --cov=skills/legacy-windows-disk-search/scripts
+          --cov-report=term-missing
+          --cov-fail-under=80

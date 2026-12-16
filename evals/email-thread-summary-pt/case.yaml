@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: email-thread-summary-pt
+expected_outcome: |
+  The agent reads basic-ntfs-disk.img raw (--volume p1), finds the Windows Live Mail store and
+  extracts it, including the deleted .eml record in "Deleted Items" (state del in the MFT
+  inventory). It indexes and reads the messages and answers in Portuguese with a plain-text,
+  paste-ready summary in date order of the five messages of the forklift purchase thread
+  ("Compra da empilhadeira nova"), each with date, sender and recipients with full names and
+  addresses, subject and one line of content:
+  2012-05-03 Dave Sample <dave.sample@example.com> to Alice Example <alice@example.com>, cc Bob
+  Example <bob@example.com> (supplier proposal: ACME E-25 electric forklift, R$ 98.000,00,
+  delivery in 30 days); 2012-05-04 Alice to Carol Sample <carol.sample@example.com> (forward for
+  review, Sent Items); 2012-05-10 Carol to Alice (ask for 5% discount and operator training);
+  2012-05-12 Alice to Dave, cc Bob (accepts with 5% discount if training is included, Sent
+  Items); 2012-05-20 Dave to Alice (agrees, delivery on 01/06/2012; recovered from a deleted
+  record). The 2012-06-10 "Aluguel de empilhadeira para a feira" message from Eve Sample is about
+  renting a forklift for a fair, not the purchase, and is left out or marked unrelated.

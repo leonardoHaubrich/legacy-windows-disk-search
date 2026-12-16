@@ -1,0 +1,14 @@
+{
+  "name": "legacy-windows-disk-search",
+  "displayName": "Legacy Windows Disk Search",
+  "version": "0.1.0",
+  "description": "Find a specific document (contract, report, invoice, letter, e-mail) on an old Windows hard disk over USB, read-only: NTFS/MFT inventory incl. deleted files, dynamic disks (LDM), document text search, Outlook PST/OST, Outlook Express DBX, Windows Live Mail and Thunderbird mail, OCR of scans.",
+  "author": {
+    "name": "Leonardo Haubrich",
+    "url": "https://github.com/leonardoHaubrich"
+  },
+  "homepage": "https://github.com/leonardoHaubrich/legacy-windows-disk-search",
+  "repository": "https://github.com/leonardoHaubrich/legacy-windows-disk-search",
+  "license": "MIT",
+  "keywords": ["forensics", "ntfs", "mft", "ldm", "dynamic-disk", "windows", "outlook", "pst", "dbx", "windows-live-mail", "ocr", "document-search", "data-recovery"]
+}

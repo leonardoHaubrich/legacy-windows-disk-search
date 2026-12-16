@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.coverage
+.pytest_cache/
+.ruff_cache/
+.review-tmp/
+*-workspace/
+evals/results/
+*.img
