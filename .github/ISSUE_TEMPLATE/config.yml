@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/leonardoHaubrich/legacy-windows-disk-search/security/policy
+    about: Anything that could write to a source disk, bypass an output guard or leak data. Report it privately, not in a public issue.
+  - name: How to use the skill
+    url: https://github.com/leonardoHaubrich/legacy-windows-disk-search#readme
+    about: Install, example requests, safety and privacy, and the test status of each platform.

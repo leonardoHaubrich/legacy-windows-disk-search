@@ -1,0 +1,107 @@
+name: Bug report
+description: A tool crashed, gave a wrong result or an unclear error. For a disk the tools cannot read, use "Disk not recognized".
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        > [!CAUTION]
+        > **This issue is public. Do not paste personal data.** Replace real file names, folder
+        > names, people, e-mail addresses and your own username in paths with placeholders
+        > (`/Users/alice/...`, `bob@example.com`). Redact the interpreter path on the `Python:`
+        > line of `doctor.py` output.
+        >
+        > **Never attach** disk images, MFT dumps, mail stores, `inventory.tsv`, `mail-index.tsv`,
+        > OCR output, extracted files or screenshots of file listings. If the bug needs a file to
+        > reproduce, describe the file, or build a synthetic one with the test builders in
+        > `tests/builders_*.py`.
+        >
+        > A bug that could write to the source disk, bypass an output guard or let a crafted file
+        > write outside the output folder is a **security** issue: report it privately as
+        > described in [SECURITY.md](https://github.com/leonardoHaubrich/legacy-windows-disk-search/blob/main/SECURITY.md).
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool?
+      options:
+        - doctor.py
+        - disk_probe.py
+        - ntfs_tool.py
+        - inventory_walk.py
+        - find_files.py
+        - mail_tool.py
+        - textscan.py
+        - ocr.py
+        - hits.py
+        - render_page.py
+        - copyout.py
+        - macos/mount_ldm.sh
+        - The skill itself (SKILL.md, the agent's method)
+        - Installation (plugin marketplace, skill folder)
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host OS and version
+      placeholder: macOS 26.1 (arm64), Python 3.12
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version or commit
+      description: The version in plugin.json, or the commit you cloned.
+      placeholder: 0.1.0
+    validations:
+      required: false
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and exit code
+      description: The exact command, with personal paths replaced. Run `echo $?` (or `echo $LASTEXITCODE` in PowerShell) right after it for the exit code.
+      render: text
+      placeholder: |
+        python3 -I scripts/mail_tool.py convert work/copies --outdir work/eml
+        exit code: 1
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output (redacted)
+      description: The stderr lines or traceback. Replace real names and paths.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: doctor.py output (redacted)
+      description: "`python3 -I scripts/doctor.py --for probe --for mail --for ocr`, with the interpreter path removed."
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: agent
+    attributes:
+      label: Agent and model (if the bug is in the skill's method)
+      description: For example Claude Code version and model, or another Agent Skills client. Describe what the agent did wrong; do not paste transcripts that contain personal data.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed personal data (real names, addresses, file names, my username in paths), and I attached no disk image, file list or extracted file.
+          required: true

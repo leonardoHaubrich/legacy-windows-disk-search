@@ -1,0 +1,100 @@
+name: Field report
+description: You ran the skill or the tools on a real disk or mail store. Tell us whether it worked, especially for the never-verified cases.
+title: "[field report] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Field reports are how this project learns what really works. A short "it worked on X"
+        is as valuable as a failure.
+
+        These were **never verified** with real data:
+        - converting a real Outlook PST/OST (readpst ran only against mocks);
+        - DBX and `.msg` files made by the real programs (only synthetic files);
+        - `macos/mount_ldm.sh` end to end;
+        - 4K-sector disks;
+        - real mirrored, striped or RAID-5 dynamic volumes;
+        - Linux and Windows hosts against a real disk (CI covers them only with mocks).
+
+        > [!CAUTION]
+        > **This issue is public. Report counts and outcomes, never content.** No file names,
+        > subjects, people, addresses, folder names or your username. No disk images, file
+        > lists, mail stores, extracted files or screenshots of listings. If you paste
+        > `disk_probe.py` or `doctor.py` output, redact the fields listed in the
+        > "Disk not recognized" form (image paths, `ldm.group`, `ldm.disk`, disk GUIDs,
+        > personal partition and volume names, the interpreter path).
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options:
+        - It worked
+        - It partly worked
+        - It failed
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What did you test?
+      multiple: true
+      options:
+        - Linux host with a real disk
+        - Windows host with a real disk
+        - macOS host with a real disk
+        - 4K-sector disk
+        - Dynamic disk (LDM), spanned or simple
+        - Dynamic disk (LDM), mirrored
+        - Dynamic disk (LDM), striped or RAID-5
+        - Outlook PST or OST (readpst)
+        - Outlook Express DBX made by the real program
+        - Outlook .msg made by the real program
+        - Windows Mail or Windows Live Mail
+        - Thunderbird or Eudora
+        - macos/mount_ldm.sh
+        - OCR (Apple Vision or tesseract)
+        - The whole skill with an agent
+        - Other (say below)
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host OS, Python and skill version
+      placeholder: Ubuntu 24.04, Python 3.12, skill 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: The disk or store
+      description: Windows version and era of the old PC, disk size and sector size, basic or dynamic, how it was attached, mail client and approximate store size. No names.
+      placeholder: |
+        Windows XP PC, about 2005. 160 GB IDE disk over a USB adapter, 512-byte sectors.
+        Basic MBR disk, one NTFS partition. One Outlook 2003 PST, about 1.2 GB.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened
+      description: Commands run (paths redacted), counts from the tools' summary lines (records read, mails indexed, errors), and anything that went wrong or was slow.
+      placeholder: |
+        ntfs_tool.py inventory: 412,003 records read, 0 unreadable, 6 minutes over USB 2.
+        mail_tool.py convert: 1 PST, 18,240 messages, 0 errors (readpst 0.6.76).
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything the docs should say
+      description: Steps that were unclear, missing install hints, platform quirks.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report contains counts and outcomes only, with no personal data, no file names and no attached files.
+          required: true

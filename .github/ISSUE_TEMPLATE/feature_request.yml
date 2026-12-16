@@ -1,0 +1,61 @@
+name: Feature or format request
+description: Support for a new mail client, file system or disk layout, or a change to a tool or the method.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Requests for formats found on real old disks are the most useful:
+        say which program and Windows era, and where it kept its files.
+
+        **This issue is public.** Do not attach real mail stores, disk images or file lists.
+        Public format documentation, or a sample you made yourself with fictitious names and
+        `example.com` addresses, is the right way to share a format.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request?
+      options:
+        - New mail client or mail store format
+        - New file system or disk layout
+        - Change to a tool (new option, output, speed)
+        - Change to the method in SKILL.md
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to find, and what stops you today?
+      placeholder: |
+        An old Windows 98 PC used IncrediMail. mail_tool.py find lists the .imm files as
+        "unsupported", so the attachments in them are never searched.
+    validations:
+      required: true
+  - type: textarea
+    id: format
+    attributes:
+      label: Format details (for a new format)
+      description: Program name and versions, Windows era, typical paths on the disk, file extensions, magic bytes if known, and links to public documentation or open-source readers.
+      placeholder: |
+        Program: IncrediMail (versions you saw), Windows era
+        Path on the disk: where the .imm files were, with your username replaced by <user>
+        Docs or readers: <links to public format notes or open-source readers>
+    validations:
+      required: false
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How it could work, and whether you would like to help build it (CONTRIBUTING.md has the steps for a new mail format).
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This request contains no personal data and no attached real files.
+          required: true

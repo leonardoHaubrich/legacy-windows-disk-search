@@ -1,0 +1,255 @@
+{
+  "about": "Captured outputs for docs/demo/replay.py. Every Bash output below was printed by the command shown (the skill's scripts and shasum), run on the synthetic image basic-ntfs-disk.img (evals/make_fixtures.py --only basic, sha256 f67479dc52be617350123268df67b7f1453fdb4a39d68c4240069f7297deae63) from the folder shown as ~/lwds-demo, on macOS with the Apple Vision OCR backend; the work-folder path in them is shortened to ~/lwds-demo, mkdir and the inventory ran as two commands, and work/found.txt was written with printf. $S is the skill's scripts folder. Scripted, not captured: Claude's messages, the Read and Write tool lines (they stand for Claude Code's own tools), the '+N lines' notes (some output lines are folded behind them), line trimming and the pacing.",
+  "cwd": "~/lwds-demo",
+  "skill": "legacy-windows-disk-search",
+  "steps": [
+    {
+      "type": "header"
+    },
+    {
+      "type": "user",
+      "text": "I have an image of my old Windows 7 laptop drive here: basic-ntfs-disk.img. In March 2011 Bob had the laptop repaired and e-mailed me a scan of the receipt. I used Windows Live Mail. Find it, read-only, and put a copy in ./found.",
+      "hold": 0.8,
+      "chunk_delay": 0.3,
+      "blinks": 1
+    },
+    {
+      "type": "say",
+      "text": "I will work read-only on the image and keep everything in ./work. First a fingerprint of the image, then what kind of disk it is."
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "shasum -a 256 basic-ntfs-disk.img",
+      "output": [
+        "f67479dc52be617350123268df67b7f1453fdb4a39d68c4240069f7297deae63  basic-ntfs-disk.img"
+      ],
+      "pause": 0.5
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/disk_probe.py basic-ntfs-disk.img",
+      "output": [
+        "source: basic-ntfs-disk.img (image), size 18.0 MiB (18874368 bytes), sector 512",
+        "partition table: MBR",
+        "  p1   start         2048  sectors        32768    16.0 MiB  NTFS/exFAT                   fs=ntfs",
+        "volumes:",
+        "  --volume p1                 16.0 MiB  fs=ntfs      NTFS/exFAT  backup boot sector OK",
+        "NTFS volumes, pass to ntfs_tool.py:",
+        "  --source basic-ntfs-disk.img --volume p1"
+      ],
+      "highlight": [
+        "backup boot sector OK"
+      ],
+      "pause": 2.0
+    },
+    {
+      "type": "say",
+      "text": "Basic disk, one NTFS volume. Listing every file straight from the MFT, deleted ones too."
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "mkdir -p work && python3 -I $S/ntfs_tool.py inventory --source basic-ntfs-disk.img --volume p1 --out work/inventory.tsv",
+      "output": [
+        "inventory: 42 records read; rows: 40 live, 1 deleted, 21 dirs, 20 files (0 under /$Orphan, 0 corrupt records skipped, 0 without FILE signature, 0 torn, 0 unreadable)"
+      ],
+      "highlight": [
+        "1 deleted"
+      ],
+      "pause": 1.5
+    },
+    {
+      "type": "say",
+      "text": "Looking for mail stores."
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/mail_tool.py find --inventory work/inventory.tsv --out work/stores.tsv",
+      "output": [
+        "4 stores written to work/stores.tsv",
+        "CLIENT             KIND   MESSAGES  SIZE     DEL  PROFILE           PATH (NOTE)",
+        "Windows Live Mail  eml    1         448 B    1    Windows Vista/7+  /Users/alice/AppData/Local/Microsoft/Windows Live Mail/ACME Mail (pop.example.com)/Deleted Items",
+        "Windows Live Mail  eml    8         65.0 KB       Windows Vista/7+  /Users/alice/AppData/Local/Microsoft/Windows Live Mail/ACME Mail (pop.example.com)/Inbox",
+        "Windows Live Mail  eml    2         1.0 KB        Windows Vista/7+  /Users/alice/AppData/Local/Microsoft/Windows Live Mail/ACME Mail (pop.example.com)/Sent Items",
+        "Windows Live Mail  index  0         4.0 KB        Windows Vista/7+  /Users/alice/AppData/Local/Microsoft/Windows Live Mail/Mail.MSMessageStore  (ESE index only; the messages are the .eml files)"
+      ],
+      "show": [
+        0,
+        1,
+        3
+      ],
+      "highlight": [
+        "8"
+      ],
+      "pause": 1.5
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/find_files.py work/inventory.tsv --group mail --rows --out work/mail-rows.tsv",
+      "output": [
+        "find_files: 13 of 41 rows matched"
+      ],
+      "pause": 0.3
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/ntfs_tool.py extract --source basic-ntfs-disk.img --volume p1 --list work/mail-rows.tsv --outdir work/copies",
+      "output": [
+        "warning: /Users/alice/AppData/Local/Microsoft/Windows Live Mail/ACME Mail (pop.example.com)/Deleted Items/{641ACAAF-A60F-AFB2-D19C-AE01DDE02591}.eml is a deleted record: its clusters may have been reused",
+        "extract: 13 copied, 0 skipped (already present: same size and mtime), 0 failed, 0 stale index entries ignored, 0 not found; manifest: work/copies/manifest.tsv"
+      ],
+      "pause": 1.0,
+      "show": [
+        1
+      ]
+    },
+    {
+      "type": "say",
+      "text": "Windows Live Mail keeps one .eml per message. Decoding and indexing them."
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/mail_tool.py index --root work/copies --terms \"receipt,repair,scan\" --fuzzy --out work/mail-index.tsv",
+      "output": [
+        "11 mails to index (0 already in work/mail-index.tsv)",
+        "done: 11 indexed, 6 with hits, 0 errors -> work/mail-index.tsv"
+      ],
+      "pause": 0.6
+    },
+    {
+      "type": "say",
+      "text": "One row in work/mail-index.tsv fits: Bob, March 2011, a scan attached."
+    },
+    {
+      "type": "quote",
+      "text": "2011-03-16 12:12  Bob Example <bob@example.com>  subject \"scan\"  attachment SCAN0001.PDF (22844)",
+      "pause": 2.0
+    },
+    {
+      "type": "say",
+      "text": "The mail body says only \"Here it is.\" The receipt is inside the scan, so I extract the attachments and OCR them."
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/mail_tool.py attachments --root work/copies --outdir work/atts --map work/atts-map.tsv --min-image-bytes 0",
+      "output": [
+        "mails 11 (resumed past 0), attachments 2, written 2, duplicates 0, skipped small images (off) 0, skipped by --ext 0, errors 0"
+      ],
+      "pause": 0.3
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/ocr.py --list work/atts-map.tsv --base work/atts --lang en-US --out work/atts-ocr.tsv",
+      "output": [
+        "ocr: backend vision, 2 files, about 2 pages, 5 workers",
+        "ocr: 1/2 files, 1/2 pages (50%), 154.5 pages/min, ETA 0s, errors 0",
+        "ocr: 2/2 files, 2/2 pages (100%), 301.5 pages/min, ETA 0s, errors 0"
+      ],
+      "line_delay": 0.35,
+      "pause": 1.0
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/hits.py work/atts-ocr.tsv -t \"receipt,repair\"",
+      "output": [
+        "hits: 2 hits in 1 files/mails (1 lines shown after folding nearby hits)",
+        "== work/atts/ec9029c563e4b46a.pdf  (2 hits)",
+        "   p1 [receipt, repair] acme computer service receipt no. r-58213 laptop repair - paid in full total: 1,250.00 date: 15/03/2011  (+1 nearby)"
+      ],
+      "highlight": [
+        "receipt no. r-58213"
+      ],
+      "pause": 3.5
+    },
+    {
+      "type": "say",
+      "text": "OCR text alone is not proof. Rendering the page to look at it."
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/render_page.py work/atts/ec9029c563e4b46a.pdf --page 1 --out work/p1.png",
+      "output": [
+        "render_page: pdftoppm, 1251x626",
+        "~/lwds-demo/work/p1.png"
+      ],
+      "pause": 0.4
+    },
+    {
+      "type": "tool",
+      "name": "Read",
+      "arg": "work/p1.png",
+      "output": [
+        "Read image (1251x626)"
+      ],
+      "pause": 0.2
+    },
+    {
+      "type": "inset_on",
+      "image": "p1.png",
+      "pause": 0.8,
+      "reserve": 13
+    },
+    {
+      "type": "say",
+      "text": "Seen: ACME Computer Service, RECEIPT No. R-58213, laptop repair, total 1,250.00, dated 15/03/2011."
+    },
+    {
+      "type": "sleep",
+      "seconds": 2.4
+    },
+    {
+      "type": "inset_off",
+      "pause": 0.3
+    },
+    {
+      "type": "tool",
+      "name": "Write",
+      "arg": "work/found.txt",
+      "output": [
+        "work/atts/ec9029c563e4b46a.pdf"
+      ],
+      "pause": 0.3
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "python3 -I $S/copyout.py --list work/found.txt --dest found --flat --name-from-map work/atts-map.tsv",
+      "output": [
+        "copyout: 1 copied (22844 bytes), 0 already done, 0 failed; manifest ~/lwds-demo/found/manifest.tsv"
+      ],
+      "pause": 0.6
+    },
+    {
+      "type": "tool",
+      "name": "Bash",
+      "arg": "shasum -a 256 basic-ntfs-disk.img \"found/2011-03-16 SCAN0001.PDF\"",
+      "output": [
+        "f67479dc52be617350123268df67b7f1453fdb4a39d68c4240069f7297deae63  basic-ntfs-disk.img",
+        "ec9029c563e4b46ad6c6cfacbb6aacfaad68d7fbe2ed24bb257d3e101dd03183  found/2011-03-16 SCAN0001.PDF"
+      ],
+      "pause": 1.5
+    },
+    {
+      "type": "report",
+      "lines": [
+        "Found it. Receipt R-58213, ACME Computer Service, laptop repair, total 1,250.00, dated 15/03/2011.",
+        "Source: attachment SCAN0001.PDF of the mail \"scan\" from Bob Example <bob@example.com>, 2011-03-16 12:12 UTC.",
+        "Copy: ~/lwds-demo/found/2011-03-16 SCAN0001.PDF",
+        "sha256: ec9029c563e4b46a...1dd03183 (full value in found/manifest.tsv)",
+        "Covered: 41 inventory rows (1 deleted), 11 mails indexed, 2 attachments OCRed, 0 errors.",
+        "Not it: the other scan is a delivery note (D-77120); the 2010 mail is about a printer receipt.",
+        "The disk image was only read: its sha256 is unchanged."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+name: Private contact request
+description: Ask the maintainer for a private channel for a security or conduct report. No details here.
+title: "Private contact request"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to ask for a private channel for a security or conduct report. The
+        maintainer will reply on this issue with a private way to continue. (If the Security tab
+        shows a **Report a vulnerability** button, you can use that private form instead.)
+
+        **This issue is public. Do not describe the problem here**: no steps, no tool names, no
+        files, no personal data. Submit the form as it is.
+  - type: checkboxes
+    id: no-details
+    attributes:
+      label: Confirmation
+      options:
+        - label: This issue contains no details about the problem and no personal data.
+          required: true

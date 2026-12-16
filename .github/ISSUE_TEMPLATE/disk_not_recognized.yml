@@ -1,0 +1,113 @@
+name: Disk not recognized
+description: disk_probe.py or ntfs_tool.py cannot read a disk or image, or shows the wrong volumes.
+title: "[disk] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Disks the tools cannot read are the most useful reports this
+        project gets: 4K-sector disks and mirrored, striped or RAID-5 dynamic volumes were never
+        verified, and Linux and Windows hosts were never run against a real disk.
+
+        > [!CAUTION]
+        > **This issue is public. Remove personal data before you paste anything.**
+        >
+        > In `disk_probe.py --json` output, replace these values with `<redacted>`:
+        > - `source`, and the path inside `ntfs_args`: an image path shows your home folder and
+        >   username. A device name such as `/dev/rdisk4` or `/dev/sdb` is fine to keep.
+        > - `ldm.group` and `ldm.disk`: Windows usually names the disk group after the old PC's
+        >   computer name (for example `ACME-Dg0`). Keep the `-Dg0` suffix if you like.
+        > - both `disk_guid` values (top level and inside `ldm`).
+        > - partition `name` (GPT labels) and LDM volume `name`, unless they are generic
+        >   (`Basic data partition`, `Volume1`). A personal volume name also repeats in
+        >   `ldm.spec`, the volume `selector` values and `ntfs_args`.
+        >
+        > In `doctor.py` output, redact the interpreter path on the `Python:` line, any `use:` line
+        > and any `--source` path that shows your username. In `disk_probe.py --list`, redact the
+        > `model` column if it names a person or a company.
+        >
+        > **Never attach** disk images, MFT dumps, `inventory.tsv`, `mail-index.tsv`, mail stores,
+        > extracted files, OCR output or screenshots of file listings. Sizes, sector numbers,
+        > partition types, file system names, layouts, notes and error messages are what we need,
+        > and they are safe to keep.
+
+        The tools open the disk read-only, so running them to fill in this form does not change it.
+  - type: input
+    id: host
+    attributes:
+      label: Host OS and version
+      description: The computer you ran the tools on, and its Python version.
+      placeholder: macOS 26.1 (arm64), Python 3.12 / Ubuntu 24.04, Python 3.12 / Windows 11, Python 3.12
+    validations:
+      required: true
+  - type: dropdown
+    id: attachment
+    attributes:
+      label: How is the disk attached?
+      options:
+        - USB adapter or dock (SATA or IDE bridge)
+        - USB external disk enclosure
+        - Internal SATA or NVMe
+        - Disk image file (dd, ddrescue)
+        - Other (say below)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect on this disk?
+      description: Windows version of the old PC, basic or dynamic disk (if you know), how many partitions or volumes, file systems, disk size, sector size if known.
+      placeholder: |
+        Windows XP office PC, about 2006. 250 GB disk. I think it was a dynamic disk with two
+        volumes (C: and D:), both NTFS. macOS says the disk is unreadable.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: The error message, the wrong volume list, or what was missing. Include the exact command you ran.
+      placeholder: |
+        python3 -I disk_probe.py /dev/rdisk4
+        error: ...
+    validations:
+      required: true
+  - type: textarea
+    id: probe-json
+    attributes:
+      label: disk_probe.py SOURCE --json output (redacted)
+      description: "Run `python3 -I scripts/disk_probe.py SOURCE --json` and paste the output after removing the fields listed above."
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: doctor.py output (redacted)
+      description: "Run `python3 -I scripts/doctor.py --for probe --source SOURCE` and paste the output after removing the interpreter path."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: probe-list
+    attributes:
+      label: disk_probe.py --list output (optional, redacted)
+      description: Helps when the disk does not appear at all. Redact the model column if needed.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Other tools that did or did not read the disk (Windows Disk Management, ldmtool, testdisk), noises from the disk, earlier repair attempts.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed personal data from the output (paths with my username, disk group and disk names, disk GUIDs, personal partition or volume names), and I attached no disk image, file list or extracted file.
+          required: true
